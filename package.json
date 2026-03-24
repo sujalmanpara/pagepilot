@@ -1,0 +1,20 @@
+{
+  "name": "pagepilot",
+  "version": "1.0.0",
+  "description": "Instant landing page generator — describe your product, get a beautiful page in seconds",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": ["landing-page", "generator", "saas"],
+  "author": "PagePilot",
+  "license": "MIT",
+  "dependencies": {
+    "@fastify/cors": "^10.0.0",
+    "@fastify/formbody": "^8.0.0",
+    "@fastify/static": "^8.0.0",
+    "fastify": "^5.0.0",
+    "uuid": "^11.0.0"
+  }
+}

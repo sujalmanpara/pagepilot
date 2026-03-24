@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Successful — PagePilot</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0B0B1A; color: #E0E0F0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .container { text-align: center; max-width: 500px; padding: 2rem; }
+    .checkmark { font-size: 4rem; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; margin-bottom: 1rem; }
+    p { color: #8888AA; margin-bottom: 2rem; }
+    .btn { display: inline-block; padding: 1rem 2rem; background: #00D4AA; color: #0B0B1A; border-radius: 8px; font-size: 1.1rem; font-weight: 700; text-decoration: none; transition: all 0.2s; border: none; cursor: pointer; font-family: inherit; }
+    .btn:hover { background: #00f5c4; }
+    #status { color: #8888AA; font-size: 0.9rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="checkmark">✅</div>
+    <h1>Payment Successful!</h1>
+    <p>Your landing page is unlocked. Click below to download your HTML file.</p>
+    <button class="btn" id="downloadBtn" onclick="download()" disabled>Verifying payment...</button>
+    <div id="status"></div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const pageId = params.get('id');
+    const sessionId = params.get('session_id');
+
+    async function verifyAndUnlock() {
+      if (!pageId) { document.getElementById('status').textContent = 'Missing page ID'; return; }
+      try {
+        const res = await fetch(`/api/verify-payment/${pageId}?session_id=${sessionId || ''}`);
+        const data = await res.json();
+        if (data.paid) {
+          document.getElementById('downloadBtn').textContent = '⬇️ Download Your Landing Page';
+          document.getElementById('downloadBtn').disabled = false;
+          document.getElementById('status').textContent = 'Payment verified ✓';
+        } else {
+          document.getElementById('status').textContent = 'Payment pending... refreshing in 3s';
+          setTimeout(verifyAndUnlock, 3000);
+        }
+      } catch (e) {
+        document.getElementById('status').textContent = 'Error verifying. Try refreshing.';
+      }
+    }
+
+    function download() {
+      window.open(`/api/download/${pageId}`, '_blank');
+    }
+
+    verifyAndUnlock();
+  </script>
+</body>
+</html>
